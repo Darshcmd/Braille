@@ -55,9 +55,9 @@ flowchart LR
 4. The board and the app each check the press. A wrong dot clears progress on that symbol.
 5. When the pattern is complete, the app records the result and picks the next symbol.
 
-<p align="center"><img src="docs/images/wrong-dot-clears.png" width="85%" alt="A finger presses the wrong button on the floorboards. Its rod hits a black creature on the head in the crawlspace below, and all three collected pegs, of four needed, slide off its tray." /></p>
+<p align="center"><img src="docs/images/cell-cutaway.png" width="100%" alt="Cutaway of the six-dot cell showing the letter W. Pins 2, 4, 5 and 6 stand above the cover and pins 1 and 3 sit flush. Under the cover, each pin rests on the horn of its own SG90 servo. A side view shows the horn swinging 50 degrees to lift a pin, with the servo angles for down and up: dots 1 to 3, 0 and 50; dot 4, 70 and 20; dots 5 and 6, 80 and 30." /></p>
 
-One wrong dot clears every dot found so far. The symbol and the pins stay put.
+The cell with W raised (dots 2, 4, 5 and 6). Schematic: the angles come from the firmware, but the layout and proportions are not measured from the prototype.
 
 The app keeps the learning state, so on-screen practice continues if the board disconnects.
 
@@ -70,9 +70,9 @@ Each symbol has a weight, and the next one is drawn at random in proportion to i
 | Not solved or missed yet | `3` |
 | Already solved | `4 * (1 - accuracy)^1.5 + 0.5` |
 
-<p align="center"><img src="docs/images/weighted-draw.png" width="85%" alt="A black creature cranks a raffle drum under the floor. New letters N, K and T have three tickets each and the solved letter A has half a ticket, its torn-off half in the creature's hand. The drawn plate shows Braille K, dots 1 and 3." /></p>
+<p align="center"><img src="docs/images/selection-weight.png" width="100%" alt="Line chart of draw weight against accuracy. The formula for a solved symbol falls from 4.5 at 0% accuracy to 0.5 at 100%. A dashed line marks weight 3 for a symbol with no record. Every solved symbol today sits at 100% and 0.5, so a symbol with no record is 6 times likelier to be drawn." /></p>
 
-A symbol you have not solved or missed yet has weight 3. Solving it cuts that to 0.5 while its accuracy is 100%.
+Computed from the selection code. Accuracy is always 100% today, so only the two marked points are in use, not the rest of the curve.
 
 **Practice weak** picks from the three weakest symbols below 70% accuracy, and uses the normal selection if there are none. See [Known limitations](#known-limitations) for how accuracy is counted today.
 
@@ -148,9 +148,9 @@ The angles suit our prototype. If your pins sit too high or too low, change `HIG
 > [!WARNING]
 > Do not power six servos from the Arduino 5V pin. The current can reset the board. Use an external 5 V supply and connect its ground to the Arduino ground.
 
-<p align="center"><img src="docs/images/one-pin-at-a-time.png" width="85%" alt="Under a floor with six holes, a black creature pushes up pin 3 after pins 1 and 2, with pin 4 next after 150 ms. A rake that lifts all six pins at once lies snapped, labelled all six = reset." /></p>
+<p align="center"><img src="docs/images/servo-timing.png" width="100%" alt="Timing diagram of six servo channels as the cell changes from P to W. Dot 1 drops at 150 ms, dot 3 drops at 300 ms, dot 5 rises at 450 ms and dot 6 rises at 600 ms. Dots 2 and 4 stay up." /></p>
 
-The firmware moves one pin every 150 ms, because six at once reset the board. The external supply is still needed.
+Commanded servo angles from P to W, computed from the firmware code. It moves one servo every 150 ms, in dot order, and skips dots already in place.
 
 ## Upload the firmware
 
@@ -179,11 +179,11 @@ The firmware moves one pin every 150 ms, because six at once reset the board. Th
 | Buzzer on a correct dot | Click | Silent |
 | Wrong dot | Low double tone and LED flash | Same |
 
-<p align="center"><img src="docs/images/practice-vs-test.png" width="85%" alt="In Practice, pins 2, 3, 4 and 5, the letter T, stand up through the floor, three pinned in place and the last held by a black creature. In Test, the six holes are empty and the creature crouches below, holding on to the lowered pins." /></p>
-
-Practice holds the pins up. Test keeps them down from the next symbol onwards.
-
 In both modes the app also plays its own tones through the computer. After a solved pattern it moves on in two seconds.
+
+<p align="center"><img src="docs/images/braille-alphabet.png" width="100%" alt="All 26 letters as six-dot Braille cells. A to J use the top four dots and share their cells with the digits 1 to 9 and 0. K to T add dot 3. U, V, X, Y and Z are A to E with dots 3 and 6. W is J with dot 6." /></p>
+
+The Alphabet curriculum, drawn from `src/braille.ts`. The grey digits use the same cells in the Numbers curriculum.
 
 ### Controls
 
@@ -353,5 +353,3 @@ Made by **Darsh Soni** | [darsh.codes@gmail.com](mailto:darsh.codes@gmail.com)
 Licensed under the [Apache License 2.0](LICENSE).
 
 Built with [Vite](https://vite.dev/), [lottie-web](https://github.com/airbnb/lottie-web) and [web-serial-polyfill](https://github.com/google/web-serial-polyfill). The serial connection follows the pattern in [GoogleChromeLabs/serial-terminal](https://github.com/GoogleChromeLabs/serial-terminal).
-
-Illustrations in the style of [Ian Xiaohei Illustrations](https://github.com/helloianneo/ian-xiaohei-illustrations) by Ian (MIT).
