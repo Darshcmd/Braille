@@ -55,6 +55,10 @@ flowchart LR
 4. The board and the app each check the press. A wrong dot clears progress on that symbol.
 5. When the pattern is complete, the app records the result and picks the next symbol.
 
+<p align="center"><img src="docs/images/wrong-dot-clears.png" width="85%" alt="A finger presses the wrong button on the floorboards. Its rod hits a black creature on the head in the crawlspace below, and all three collected pegs, of four needed, slide off its tray." /></p>
+
+One wrong dot clears every dot found so far. The symbol and the pins stay put.
+
 The app keeps the learning state, so on-screen practice continues if the board disconnects.
 
 ### Choosing the next symbol
@@ -65,6 +69,10 @@ Each symbol has a weight, and the next one is drawn at random in proportion to i
 |--------|--------|
 | Not solved or missed yet | `3` |
 | Already solved | `4 * (1 - accuracy)^1.5 + 0.5` |
+
+<p align="center"><img src="docs/images/weighted-draw.png" width="85%" alt="A black creature cranks a raffle drum under the floor. New letters N, K and T have three tickets each and the solved letter A has half a ticket, its torn-off half in the creature's hand. The drawn plate shows Braille K, dots 1 and 3." /></p>
+
+A symbol you have not solved or missed yet has weight 3. Solving it cuts that to 0.5 while its accuracy is 100%.
 
 **Practice weak** picks from the three weakest symbols below 70% accuracy, and uses the normal selection if there are none. See [Known limitations](#known-limitations) for how accuracy is counted today.
 
@@ -140,6 +148,10 @@ The angles suit our prototype. If your pins sit too high or too low, change `HIG
 > [!WARNING]
 > Do not power six servos from the Arduino 5V pin. The current can reset the board. Use an external 5 V supply and connect its ground to the Arduino ground.
 
+<p align="center"><img src="docs/images/one-pin-at-a-time.png" width="85%" alt="Under a floor with six holes, a black creature pushes up pin 3 after pins 1 and 2, with pin 4 next after 150 ms. A rake that lifts all six pins at once lies snapped, labelled all six = reset." /></p>
+
+The firmware moves one pin every 150 ms, because six at once reset the board. The external supply is still needed.
+
 ## Upload the firmware
 
 1. Open `firmware/braille_tutor/braille_tutor.ino` in the Arduino IDE.
@@ -166,6 +178,10 @@ The angles suit our prototype. If your pins sit too high or too low, change `HIG
 | On-screen pattern | Shown | Hidden |
 | Buzzer on a correct dot | Click | Silent |
 | Wrong dot | Low double tone and LED flash | Same |
+
+<p align="center"><img src="docs/images/practice-vs-test.png" width="85%" alt="In Practice, pins 2, 3, 4 and 5, the letter T, stand up through the floor, three pinned in place and the last held by a black creature. In Test, the six holes are empty and the creature crouches below, holding on to the lowered pins." /></p>
+
+Practice holds the pins up. Test keeps them down from the next symbol onwards.
 
 In both modes the app also plays its own tones through the computer. After a solved pattern it moves on in two seconds.
 
@@ -337,3 +353,5 @@ Made by **Darsh Soni** | [darsh.codes@gmail.com](mailto:darsh.codes@gmail.com)
 Licensed under the [Apache License 2.0](LICENSE).
 
 Built with [Vite](https://vite.dev/), [lottie-web](https://github.com/airbnb/lottie-web) and [web-serial-polyfill](https://github.com/google/web-serial-polyfill). The serial connection follows the pattern in [GoogleChromeLabs/serial-terminal](https://github.com/GoogleChromeLabs/serial-terminal).
+
+Illustrations in the style of [Ian Xiaohei Illustrations](https://github.com/helloianneo/ian-xiaohei-illustrations) by Ian (MIT).
